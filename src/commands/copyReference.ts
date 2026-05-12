@@ -61,7 +61,10 @@ export async function copyReference(clickedUri?: vscode.Uri, selectedUris?: vsco
 
   if (selectedUris && selectedUris.length > 0) {
     for (const uri of selectedUris) {
-      refs.push(build(vscode.workspace.asRelativePath(uri, false)));
+      const relativePath = vscode.workspace.asRelativePath(uri, false);
+      const stat = await vscode.workspace.fs.stat(uri);
+      const resolvedPath = (stat.type & vscode.FileType.Directory) ? `${relativePath}/` : relativePath;
+      refs.push(build(resolvedPath));
     }
 
   } else if (clickedUri) {
@@ -69,7 +72,10 @@ export async function copyReference(clickedUri?: vscode.Uri, selectedUris?: vsco
     if (editor && editor.document.uri.toString() === clickedUri.toString()) {
       buildEditorRefs(editor, vscode.workspace.asRelativePath(editor.document.uri, false), refs);
     } else {
-      refs.push(build(vscode.workspace.asRelativePath(clickedUri, false)));
+      const relativePath = vscode.workspace.asRelativePath(clickedUri, false);
+      const stat = await vscode.workspace.fs.stat(clickedUri);
+      const resolvedPath = (stat.type & vscode.FileType.Directory) ? `${relativePath}/` : relativePath;
+      refs.push(build(resolvedPath));
     }
 
   } else {
@@ -97,10 +103,27 @@ export async function copyFromExplorer(): Promise<void> {
     return;
   }
 
-  const refs = copiedPaths
-    .split('\n')
-    .filter((p: string) => p.trim())
-    .map((p: string) => build(p.trim()));
+  const workspaceFolders = vscode.workspace.workspaceFolders ?? [];
+
+  const refs = await Promise.all(
+    copiedPaths
+      .split('\n')
+      .filter((p: string) => p.trim())
+      .map(async (p: string) => {
+        const trimmed = p.trim();
+        for (const folder of workspaceFolders) {
+          try {
+            const uri = vscode.Uri.joinPath(folder.uri, trimmed);
+            const stat = await vscode.workspace.fs.stat(uri);
+            if (stat.type & vscode.FileType.Directory) {
+              return build(`${trimmed}/`);
+            }
+            break;
+          } catch { /* try next workspace folder */ }
+        }
+        return build(trimmed);
+      })
+  );
 
   await writeAndNotify(refs);
 }

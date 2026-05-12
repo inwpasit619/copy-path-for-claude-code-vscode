@@ -53,4 +53,24 @@ suite('ReferenceBuilder', () => {
   test('format without trailing space', () => {
     assert.strictEqual(formatOutput('@a.ts', false), '@a.ts');
   });
+
+  test('path with spaces no line', () => {
+    assert.strictEqual(build('my component.tsx'), '@"my component.tsx"');
+  });
+
+  test('path with spaces single line', () => {
+    assert.strictEqual(build('my component.tsx', 5), '@"my component.tsx#L5"');
+  });
+
+  test('path with spaces range', () => {
+    assert.strictEqual(build('my component.tsx', 5, 10), '@"my component.tsx#L5-10"');
+  });
+
+  test('folder path trailing slash no spaces', () => {
+    assert.strictEqual(build('src/main/'), '@src/main/');
+  });
+
+  test('folder path trailing slash with spaces', () => {
+    assert.strictEqual(build('src/my component/'), '@"src/my component/"');
+  });
 });

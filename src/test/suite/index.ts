@@ -16,3 +16,7 @@ export async function run(): Promise<void> {
     });
   });
 }
+
+if (require.main === module) {
+  run().catch((err: Error) => { console.error(err); process.exit(1); });
+}

@@ -5,16 +5,13 @@
 
 export function build(path: string, startLine?: number, endLine?: number): string {
   const normalizedPath = path.replace(/\\/g, '/');
-
-  if (startLine == null) {
-    return `@${normalizedPath}`;
-  }
-
-  if (endLine == null || endLine === startLine) {
-    return `@${normalizedPath}#L${startLine}`;
-  }
-
-  return `@${normalizedPath}#L${startLine}-${endLine}`;
+  const suffix = startLine == null
+    ? ''
+    : (endLine == null || endLine === startLine)
+      ? `#L${startLine}`
+      : `#L${startLine}-${endLine}`;
+  const inner = `${normalizedPath}${suffix}`;
+  return inner.includes(' ') ? `@"${inner}"` : `@${inner}`;
 }
 
 export function joinReferences(refs: string[], separator: 'Space' | 'Newline'): string {

@@ -2,7 +2,7 @@
   "name": "copy-path-for-claude-code-vscode",
   "displayName": "Copy Path for Claude Code (VS Code)",
   "description": "VS Code extension that copies file/folder references in Claude Code @-mention format (@path/to/file#L42-68)",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": "teppasit",
   "author": {
     "name": "Teppasit",
